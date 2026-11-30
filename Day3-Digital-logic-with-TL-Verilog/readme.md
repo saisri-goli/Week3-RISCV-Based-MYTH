@@ -123,7 +123,7 @@ This flow helps us move from writing RTL to understanding the actual hardware be
 
 ### Image 1 – Makerchip Design Flow
 
-![Makerchip Flow](images/01-understanding-makerchip-flow.png)
+![Makerchip Flow](Images/01-understanding-makerchip-flow.png)
 
 ## 1.4 Pythagorean Example
 
@@ -174,7 +174,7 @@ We studied six fundamental logic gates and implemented them using TL-Verilog in 
 
 ### Image 2 – Digital Logic Gates and Truth Tables
 
-![Logic Gates](images/02-logic-gates-truth-tables.png)
+![Logic Gates](Images/02-logic-gates-truth-tables.png)
 
 ## 2.3 Implementation of Logic Gates in Makerchip
 
@@ -190,7 +190,7 @@ The active truth-table row changes according to the current input combination.
 
 ### Image 3 – Logic Gates Implementation in Makerchip
 
-![Makerchip Logic Gates](images/03-makerchip-logic-gates.png)
+![Makerchip Logic Gates](Images/03-makerchip-logic-gates.png)
 
 ## 2.4 Multiplexer (MUX)
 
@@ -219,7 +219,7 @@ When S = 1, input B is selected.
 
 ### Image 4 – 2:1 Multiplexer in Makerchip
 
-![MUX](images/04-multiplexer.png)
+![MUX](Images/04-multiplexer.png)
 
 ## 2.5 Multiplexer with Vectors
 
@@ -239,7 +239,7 @@ This concept is useful when designing datapaths that process 32-bit data.
 
 ### Image 5 – Vector Multiplexer
 
-![Vector MUX](images/05-vector-multiplexer.png)
+![Vector MUX](Images/05-vector-multiplexer.png)
 
 ## 2.6 Full Adder
 
@@ -263,7 +263,7 @@ Equations:
 
 ### Image 6 – Full Adder Implementation in Makerchip
 
-![Full Adder](images/06-full-adder.png)
+![Full Adder](Images/06-full-adder.png)
 
 ## 2.7 Combinational Calculator
 
@@ -286,7 +286,7 @@ The select signal determines which arithmetic operation is forwarded to the outp
 
 ### Image 7 – Combinational Calculator in Makerchip
 
-![Combinational Calculator](images/07-combinational-calculator.png)
+![Combinational Calculator](Images/07-combinational-calculator.png)
 
 ---
 
@@ -340,7 +340,7 @@ This is an important concept in sequential logic design.
 
 ### Image 8 – Counter Implementation
 
-![Counter](images/08-sequential-counter.png)
+![Counter](Images/08-sequential-counter.png)
 
 ## 3.3 Fibonacci Series
 
@@ -365,7 +365,7 @@ The Fibonacci implementation uses previous values to calculate the next number.
 
 ### Image 9 – Fibonacci Series in Makerchip
 
-![Fibonacci](images/09-fibonacci-sequence.png)
+![Fibonacci](Images/09-fibonacci-sequence.png)
 
 ## 3.4 Sequential Calculator
 
@@ -388,7 +388,7 @@ The reset signal initializes the output and helps bring the design to a known st
 
 ### Image 10 – Sequential Calculator
 
-![Sequential Calculator](images/10-sequential-calculator.png)
+![Sequential Calculator](Images/10-sequential-calculator.png)
 
 ## 3.5 Pipelined Pythagorean Example
 
@@ -414,7 +414,7 @@ Pipelining helps distribute the logic across clock cycles and can improve the ma
 
 ### Image 11 – Pipelined Pythagorean Example
 
-![Pipelined Pythagoras](images/11-pipelined-pythagoras.png)
+![Pipelined Pythagoras](Images/11-pipelined-pythagoras.png)
 
 ## 3.6 Adding a Counter to the Sequential Calculator
 
@@ -426,7 +426,7 @@ It helped us understand how the calculator performs operations across successive
 
 ### Image 12 – Sequential Calculator with Counter
 
-![Calculator Counter](images/12-counter-sequential-calculator.png)
+![Calculator Counter](Images/12-counter-sequential-calculator.png)
 
 ## 3.7 Introducing Pipelining in the Calculator
 
@@ -458,7 +458,7 @@ These changes help us understand how pipeline stages and signal alignment affect
 
 ### Image 13 – Pipelined Calculator with Single-Bit Counter
 
-![Pipelined Calculator](images/13-pipelined-calculator-one-bit-counter.png)
+![Pipelined Calculator](Images/13-pipelined-calculator-one-bit-counter.png)
 
 ---
 
@@ -498,7 +498,7 @@ This helps us understand how validity controls pipeline execution.
 
 ### Image 14 – Validity in Pythagorean Example
 
-![Validity Pythagoras](images/14-validity-pythagoras.png)
+![Validity Pythagoras](Images/14-validity-pythagoras.png)
 
 ## 4.3 Introducing $retain in Pythagorean Example
 
@@ -512,7 +512,7 @@ It helps maintain meaningful values across invalid cycles.
 
 ### Image 15 – Pythagorean Example with $retain
 
-![Retain Pythagoras](images/15-pythagoras-retain.png)
+![Retain Pythagoras](Images/15-pythagoras-retain.png)
 
 ## 4.4 Two-Cycle Calculator
 
@@ -586,7 +586,7 @@ The output is aligned with the required pipeline stage and fed back for subseque
 
 ### Image 16 – Two-Cycle Calculator with Validity
 
-![Two Cycle Calculator](images/16-two-cycle-calculator-validity.png)
+![Two Cycle Calculator](Images/16-two-cycle-calculator-validity.png)
 
 ## 4.5 Calculator with Single-Value Memory
 
@@ -608,11 +608,6 @@ The three-bit operation signal allows additional operations to be selected beyon
 The memory multiplexer selects between the value to be stored and the previously stored value based on the selected operation.
 
 This exercise helped us understand how memory functionality can be integrated into a pipelined calculator.
-
-### Image 17 – Calculator with Single-Value Memory
-
-![Single Value Memory Calculator](images/17-single-value-memory-calculator.png)
-
 ---
 
 # 5. Learning Outcomes
