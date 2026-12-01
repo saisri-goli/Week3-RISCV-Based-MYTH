@@ -189,8 +189,6 @@ The major instruction formats are:
 | U-Type | Upper immediate operations                             |
 | J-Type | Jump operations                                        |
 
-![RISC-V Instruction Formats](images/instruction_formats.png)
-
 ### 2.7 Immediate Generation
 
 After identifying the instruction type, the immediate value is extracted from the appropriate instruction bits.
