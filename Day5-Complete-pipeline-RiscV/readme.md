@@ -289,22 +289,22 @@ The processor was implemented using Makerchip and TL-Verilog. The following scre
 
 | Experiment              | Screenshot                                                          |
 | ----------------------- | ------------------------------------------------------------------- |
-| RISC-V Processor Code   | ![RISC-V Code](images/pipeline_riscv_code.png)                      |
-| Makerchip Visualization | ![Makerchip Visualization](images/pipeline_riscv_visualization.png) |
+| RISC-V Processor Code   | ![RISC-V Code](imagess/pipeline_riscv_code.png)                      |
+| Makerchip Visualization | ![Makerchip Visualization](imagess/pipeline_riscv_visualization.png) |
 
 ## 4.2 Processor Architecture
 
 | Experiment                | Screenshot                                                     |
 | ------------------------- | -------------------------------------------------------------- |
-| Pipeline Architecture – 1 | ![Pipeline Architecture 1](images/pipeline_architecture_1.png) |
-| Pipeline Architecture – 2 | ![Pipeline Architecture 2](images/pipeline_architecture_2.png) |
+| Pipeline Architecture – 1 | ![Pipeline Architecture 1](imagess/pipeline_architecture_1.png) |
+| Pipeline Architecture – 2 | ![Pipeline Architecture 2](imagess/pipeline_architecture_2.png) |
 
 ## 4.3 Waveform Analysis
 
 | Experiment            | Screenshot                                             |
 | --------------------- | ------------------------------------------------------ |
-| Pipeline Waveform – 1 | ![Pipeline Waveform 1](images/pipeline_waveform_1.png) |
-| Pipeline Waveform – 2 | ![Pipeline Waveform 2](images/pipeline_waveform_2.png) |
+| Pipeline Waveform – 1 | ![Pipeline Waveform 1](imagess/pipeline_waveform_1.png) |
+| Pipeline Waveform – 2 | ![Pipeline Waveform 2](imagess/pipeline_waveform_2.png) |
 
 ### Observations
 
