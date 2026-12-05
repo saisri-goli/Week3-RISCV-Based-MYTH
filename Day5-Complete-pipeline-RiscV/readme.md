@@ -1,242 +1,204 @@
-
-# Day 5 - Pipelined RISC-V Processor Implementation
+# Day 5 – Pipelined RISC-V Processor: Hazards, ALU and Load/Store
 
 ## Index
 
-1. [Introduction to Pipelining in RISC-V](#1-introduction-to-pipelining-in-risc-v)
-2. [Register File Bypass](#2-register-file-bypass)
-3. [Arithmetic Logic Unit (ALU)](#3-arithmetic-logic-unit-alu)
-4. [Load and Store Operations](#4-load-and-store-operations)
+1. [Introduction to Waterfall and Hazards](#1-introduction-to-waterfall-and-hazards)
+2. [Arithmetic Logic Unit (ALU)](#2-arithmetic-logic-unit-alu)
+3. [Load and Store Operations](#3-load-and-store-operations)
+4. [Labs – RISC-V Implementation](#4-labs--risc-v-implementation)
 5. [Learning Outcomes](#5-learning-outcomes)
 
 ---
 
-# 1. Introduction to Pipelining in RISC-V
+# 1. Introduction to Waterfall and Hazards
 
-## 1.1 What is Pipelining?
+## 1.1 Introduction to Waterfall Logic
 
-Pipelining is a technique used in processor design to improve instruction throughput by dividing instruction execution into multiple stages.
+In a pipelined RISC-V processor, instructions are executed across multiple stages. Instead of waiting for one instruction to complete before starting another, different instructions occupy different stages simultaneously.
 
-Instead of completing one instruction entirely before starting the next instruction, multiple instructions are processed simultaneously in different stages.
+The waterfall diagram represents the flow of instructions through the processor pipeline.
 
-In our RISC-V implementation, we explore the following stages:
+It helps us understand:
 
-| Stage | Operation          | Description                                                         |
-| ----- | ------------------ | ------------------------------------------------------------------- |
-| @0    | Instruction Fetch  | Fetches the instruction from instruction memory using the PC.       |
-| @1    | Instruction Decode | Decodes the instruction and identifies the operation and registers. |
-| @2    | Register Read      | Reads source operands from the register file.                       |
-| @3    | Execute            | Performs arithmetic or logical operations using the ALU.            |
-| @4    | Register Write     | Writes the computed result back into the destination register.      |
+* How instructions move through different pipeline stages.
+* How multiple instructions execute concurrently.
+* How data is transferred between stages.
+* How pipeline timing affects instruction execution.
 
-### Pipelined RISC-V Architecture
+## 1.2 Introduction to Pipeline Hazards
 
-The following diagrams illustrate how instructions move through different pipeline stages.
+A pipeline hazard occurs when an instruction cannot execute in its intended pipeline stage because of a dependency or a change in the normal execution flow.
 
-**Pipeline Architecture – 1**
+The important hazards studied in this workshop are:
 
-![Pipeline Architecture](images/pipeline_architecture_1.png)
+### A. Read After Write (RAW) Hazard
 
-**Pipeline Architecture – 2**
+A Read After Write hazard occurs when an instruction tries to read a register before a previous instruction has completed writing its result into that register.
 
-![Pipeline Architecture](images/pipeline_architecture_2.png)
-
-### Waterfall Logic Diagram
-
-The waterfall diagram represents how multiple instructions overlap during execution.
-
-It helps us understand how instructions progress through fetch, decode, register read, execution and write-back stages.
-
-![Waterfall Logic Diagram](images/waterfall_logic.png)
-
-### Instruction Execution and Timing
-
-The pipeline timing diagram illustrates how different instructions occupy different stages during successive clock cycles.
-
-![Pipeline Timing Diagram](images/pipeline_timing.png)
-
-### RTL Implementation and Simulation
-
-We implemented the pipelined RISC-V processor using TL-Verilog in Makerchip.
-
-**RISC-V TL-Verilog Code**
-
-![RISC-V Code](images/pipeline_riscv_code.png)
-
-**Processor Visualization**
-
-![RISC-V Visualization](images/pipeline_riscv_visualization.png)
-
-**Architecture Diagram**
-
-![Complete RISC-V Architecture](images/pipeline_architecture_complete.png)
-
-**Waveform Analysis**
-
-![Pipeline Waveform 1](images/pipeline_waveform_1.png)
-
-![Pipeline Waveform 2](images/pipeline_waveform_2.png)
-
-### Observation
-
-* The processor executes multiple instructions simultaneously through different pipeline stages.
-* Pipeline stages operate concurrently on different instructions.
-* The visualization confirms that the sum of numbers from 1 to 9 is 45.
-* The final result is observed in the 10th register (x10) at approximately cycle 38 in our implementation.
-
----
-
-# 2. Register File Bypass
-
-## 2.1 Introduction
-
-Register File Bypass is a technique used to handle data dependencies between consecutive instructions in a pipelined processor.
-
-In a pipeline, an instruction may require a value that was calculated by a previous instruction but has not yet been written back into the register file.
-
-This situation can cause a data hazard.
-
-Instead of waiting for the previous instruction to complete its register write-back stage, we can directly forward its result to the next instruction.
-
-This technique is called **Register File Bypass or Data Forwarding**.
-
-## 2.2 Why is Bypass Required?
-
-Consider the following instructions:
+Example:
 
 ```assembly
-add  x5, x1, x2
-add  x6, x5, x3
+add x5, x1, x2
+add x6, x5, x3
 ```
+
+Here:
 
 * The first instruction calculates the result and stores it in x5.
-* The second instruction requires x5 as one of its source operands.
-* However, the first instruction may not have written the result into the register file when the second instruction reads it.
+* The second instruction requires x5 as its source operand.
+* If the updated value is not yet available, the second instruction may read an incorrect or outdated value.
 
-Therefore, bypassing allows the previous result to be directly forwarded to the required source operand.
+### B. Register File Bypass
 
-## 2.3 Register File Bypass Architecture
+Register File Bypass is used to overcome data dependencies between instructions.
 
-The following diagram illustrates the forwarding paths between pipeline stages.
+Instead of waiting for the result to be written into the register file and then reading it again, the result can be directly forwarded to the required source operand.
 
-![Register File Bypass](images/register_file_bypass.png)
+For example, when the destination register of a previous instruction matches the source register of the current instruction, the updated result is selected through bypass logic.
 
-## 2.4 Implementation in TL-Verilog
+This reduces unnecessary pipeline stalls and helps maintain correct instruction execution.
 
-We implement the bypass logic by checking:
+### C. Control Flow Hazard
 
-1. Whether the previous instruction writes a result into the register file.
-2. Whether the previous destination register matches the current source register.
-3. If both conditions are satisfied, the previous result is selected instead of the register-file value.
+A control flow hazard occurs when the processor encounters a branch or jump instruction that changes the normal sequence of instruction execution.
 
-Conceptually:
+For example, when a branch is taken, the processor must update the program counter with the branch target address.
 
-```verilog
-if (previous_valid && previous_rd == current_rs1)
-    src1_value = previous_result;
-else
-    src1_value = register_file_rs1;
+```text
+Branch Target PC = PC + Immediate
 ```
 
-The same logic is applied to the second source operand.
+Instructions fetched along the sequential path may no longer be valid after the branch is taken.
 
-**Register File Bypass Implementation**
+To handle this, the processor uses control logic to redirect the PC and manage invalid pipeline cycles.
 
-![Register File Bypass Implementation](images/register_file_bypass_implementation.png)
+### D. Cycle Valid Signal and Invalid Cycles
 
-**Waveform Analysis**
+A valid signal indicates whether the instruction currently present in a pipeline stage should be executed.
 
-![Register File Bypass Waveform](images/register_file_bypass_waveform.png)
+* Valid cycle: The instruction is meaningful and should be processed.
+* Invalid cycle: The pipeline stage does not contain an instruction that should be executed.
 
-### Observation
+Invalid cycles are useful when handling branch redirection, jumps and other pipeline-control situations.
 
-* Bypass avoids unnecessary waiting for register write-back.
-* The previous instruction's result can be directly supplied to the next instruction.
-* Register comparison and forwarding selection help resolve data dependencies.
-* This improves pipeline efficiency.
+### E. After-Write Hazard
+
+The workshop also explores after-write hazards and the importance of correctly managing register-file access and instruction dependencies.
+
+Proper bypass and pipeline control logic help ensure that the processor uses the correct register values.
+
+## 1.3 Branch and Jump Handling
+
+Branch and jump instructions modify the normal program flow.
+
+The processor must calculate the correct target address and select the appropriate next PC.
+
+The workshop extends control-flow handling to support:
+
+* Conditional branch instructions.
+* JAL (Jump and Link).
+* JALR (Jump and Link Register).
+* PC redirection.
+* Invalid or shadow cycles after control-flow changes.
+
+For JAL:
+
+```text
+Target PC = PC + Immediate
+```
+
+For JALR:
+
+```text
+Target PC = RS1 + Immediate
+```
+
+These operations require appropriate PC selection and pipeline control to avoid executing instructions from an incorrect path.
 
 ---
 
-# 3. Arithmetic Logic Unit (ALU)
+# 2. Arithmetic Logic Unit (ALU)
+
+## 2.1 Introduction to ALU
+
+The Arithmetic Logic Unit is one of the main components of a RISC-V processor.
+
+It performs arithmetic, logical, shift and comparison operations based on the decoded instruction.
+
+The ALU receives operands from the register file or immediate values and generates the required result.
+
+## 2.2 Instruction Decoding
+
+Before executing an instruction, the processor identifies its operation using different instruction fields.
+
+The important fields are:
+
+| Field  | Description                               |
+| ------ | ----------------------------------------- |
+| Opcode | Identifies the instruction category       |
+| funct3 | Helps identify the specific operation     |
+| funct7 | Further differentiates certain operations |
+| rs1    | First source register                     |
+| rs2    | Second source register                    |
+| rd     | Destination register                      |
+
+The decoded information determines which ALU operation must be performed.
+
+## 2.3 ALU Operations
+
+The ALU supports different operations, including:
+
+| Operation | Description                |
+| --------- | -------------------------- |
+| ADD       | Addition                   |
+| SUB       | Subtraction                |
+| AND       | Bitwise AND                |
+| OR        | Bitwise OR                 |
+| XOR       | Bitwise XOR                |
+| SLL       | Shift Left Logical         |
+| SRL       | Shift Right Logical        |
+| SRA       | Shift Right Arithmetic     |
+| SLT       | Set Less Than (signed)     |
+| SLTU      | Set Less Than (unsigned)   |
+| ADDI      | Addition with immediate    |
+| ANDI      | Bitwise AND with immediate |
+| ORI       | Bitwise OR with immediate  |
+| XORI      | Bitwise XOR with immediate |
+
+## 2.4 ALU Implementation
+
+During the workshop, we completed the instruction decoding logic and implemented the ALU operations in TL-Verilog.
+
+The implementation involves:
+
+1. Decoding the instruction using opcode, funct3 and funct7.
+2. Identifying the required ALU operation.
+3. Selecting the appropriate source operands.
+4. Performing the required arithmetic or logical operation.
+5. Generating the result for the destination register.
+
+The ALU result is then passed towards the register write-back stage.
+
+---
+
+# 3. Load and Store Operations
 
 ## 3.1 Introduction
 
-The Arithmetic Logic Unit (ALU) is an important component of the RISC-V processor.
-
-It performs arithmetic and logical operations based on the decoded instruction.
-
-The ALU receives operands from the register file or immediate values and produces the required result.
-
-## 3.2 Instruction Decode
-
-Before performing an operation, the processor identifies the instruction using fields such as:
-
-* Opcode
-* funct3
-* funct7
-
-These fields help determine which operation must be performed.
-
-**RV32I Instruction Decode Table**
-
-![Instruction Decode](images/alu_instruction_decode.png)
-
-## 3.3 ALU Operations
-
-The following operations are implemented as part of the ALU functionality.
-
-| Operation | Description                      |
-| --------- | -------------------------------- |
-| ADD       | Addition of two operands         |
-| SUB       | Subtraction                      |
-| AND       | Bitwise AND                      |
-| OR        | Bitwise OR                       |
-| XOR       | Bitwise XOR                      |
-| ADDI      | Addition with an immediate value |
-| ANDI      | Bitwise AND with immediate       |
-| ORI       | Bitwise OR with immediate        |
-| XORI      | Bitwise XOR with immediate       |
-| SLL       | Shift left logical               |
-| SRL       | Shift right logical              |
-| SRA       | Shift right arithmetic           |
-| SLT       | Set less than (signed)           |
-| SLTU      | Set less than (unsigned)         |
-| LUI       | Load upper immediate             |
-| AUIPC     | Add upper immediate to PC        |
-| JAL       | Jump and link                    |
-| JALR      | Jump and link register           |
-
-**ALU Operation Expressions**
-
-![ALU Operations](images/alu_operations.png)
-
-### Observation
-
-* The ALU performs arithmetic, logical and comparison operations.
-* Instruction decoding determines the required ALU operation.
-* Immediate values and register operands are selected according to the instruction type.
-* The computed result is forwarded towards the register write-back stage.
-
----
-
-# 4. Load and Store Operations
-
-## 4.1 Introduction
-
 Load and Store instructions are used to transfer data between the processor registers and data memory.
 
-* **Load:** Transfers data from memory into a destination register.
-* **Store:** Transfers data from a source register into memory.
+* **Load:** Transfers data from memory into a register.
+* **Store:** Transfers data from a register into memory.
 
-The effective memory address is calculated using the base register and immediate offset.
+Both operations require the processor to calculate an effective memory address.
 
 ```text
-Effective Address = rs1 + immediate
+Effective Address = Base Register + Immediate Offset
 ```
 
-## 4.2 Load Instructions
+## 3.2 Load Instructions
 
-Load instructions read data from memory and place it into a destination register.
+Load instructions read data from memory and transfer it into a destination register.
 
 | Instruction | Description            |
 | ----------- | ---------------------- |
@@ -254,14 +216,32 @@ lw x5, 8(x10)
 
 Here:
 
-* x10 contains the base address.
+* x10 is the base register.
 * 8 is the immediate offset.
-* The effective address is x10 + 8.
-* The data stored at that memory location is loaded into x5.
+* The effective address is calculated by adding the base address and offset.
+* The data from memory is loaded into x5.
 
-## 4.3 Store Instructions
+### Load Redirection
 
-Store instructions transfer data from a register into memory.
+Load instructions introduce additional pipeline considerations because the required data must be obtained from memory before it can be written into the destination register.
+
+The processor must correctly manage the pipeline and ensure that subsequent instructions receive the correct data.
+
+## 3.3 Loading Data into the Register File
+
+After reading data from memory, the processor selects the loaded data through the write-data path and writes it into the destination register.
+
+This requires:
+
+* Data memory read control.
+* Memory address calculation.
+* Read data selection.
+* Register file write enable.
+* Destination register selection.
+
+## 3.4 Store Instructions
+
+Store instructions transfer data from a source register into memory.
 
 | Instruction | Description    |
 | ----------- | -------------- |
@@ -280,95 +260,82 @@ Here:
 * x5 contains the data to be stored.
 * x10 contains the base address.
 * 8 is the immediate offset.
-* The data from x5 is written into the calculated memory location.
+* The effective address is calculated using the base register and offset.
+* The data from x5 is written into the corresponding memory location.
 
-## 4.4 Load and Store Architecture
+## 3.5 Data Memory Integration
 
-The following diagram illustrates the connection between the register file, ALU and data memory.
+The workshop further extends the processor by integrating data memory into the CPU.
 
-![Load Store Architecture](images/load_store_architecture.png)
+The processor must support:
 
-## 4.5 Load Redirect
+* Memory address generation.
+* Memory read operations.
+* Memory write operations.
+* Write data selection.
+* Register write-back of loaded data.
 
-Load operations introduce additional pipeline timing considerations because the data must first be obtained from memory.
+Finally, load and store instructions are incorporated into the test program to verify correct memory operations.
 
-The processor must handle the validity of instructions following a load and correctly manage the program counter.
+---
 
-![Load Redirect](images/load_redirect.png)
+# 4. Labs – RISC-V Implementation
 
-## 4.6 Load Data Path
+In this section, the complete TL-Verilog implementation and simulation results are documented.
 
-The loaded data must be selected through the register write-data multiplexer before being written into the destination register.
+The processor was implemented using Makerchip and TL-Verilog. The following screenshots show the source code, processor visualization, architecture and waveform results.
 
-![Load Data Path](images/load_data_path.png)
+## 4.1 RISC-V TL-Verilog Implementation
 
-## 4.7 Data Memory Interface
+| Experiment              | Screenshot                                                          |
+| ----------------------- | ------------------------------------------------------------------- |
+| RISC-V Processor Code   | ![RISC-V Code](images/pipeline_riscv_code.png)                      |
+| Makerchip Visualization | ![Makerchip Visualization](images/pipeline_riscv_visualization.png) |
 
-We also explore the data memory interface and its signals.
+## 4.2 Processor Architecture
 
-The workshop uses a small data memory with:
+| Experiment                | Screenshot                                                     |
+| ------------------------- | -------------------------------------------------------------- |
+| Pipeline Architecture – 1 | ![Pipeline Architecture 1](images/pipeline_architecture_1.png) |
+| Pipeline Architecture – 2 | ![Pipeline Architecture 2](images/pipeline_architecture_2.png) |
 
-* 16 entries
-* 32 bits per entry
-* Read enable
-* Write enable
-* Address input
-* Write data input
-* Read data output
-* Reset
+## 4.3 Waveform Analysis
 
-![Data Memory Interface](images/dmem_interface.png)
+| Experiment            | Screenshot                                             |
+| --------------------- | ------------------------------------------------------ |
+| Pipeline Waveform – 1 | ![Pipeline Waveform 1](images/pipeline_waveform_1.png) |
+| Pipeline Waveform – 2 | ![Pipeline Waveform 2](images/pipeline_waveform_2.png) |
 
-## 4.8 Load and Store in the Program
+### Observations
 
-Finally, we modify the test program to store the final result at a memory address and load it back into another register.
-
-The following instructions are used in the workshop:
-
-```verilog
-m4_asm(SW, r0, r10, 10000)
-m4_asm(LW, r17, r0, 10000)
-```
-
-The passing condition is updated to check the result in `xreg[17]`.
-
-**Load/Store Program**
-
-![Load Store Program](images/load_store_program.png)
-
-**Load/Store Waveform**
-
-![Load Store Waveform](images/load_store_waveform.png)
-
-### Observation
-
-* Load instructions transfer data from memory into registers.
-* Store instructions transfer register data into memory.
-* The ALU calculates the effective memory address.
-* The processor handles the memory read and write operations through the data memory interface.
-* The loaded data is selected and written back into the destination register.
+* The processor executes instructions through different pipeline stages.
+* Register file bypassing helps resolve data dependencies.
+* The ALU performs the required operations based on the decoded instructions.
+* Load and store operations enable data transfer between registers and memory.
+* The Makerchip visualization shows the processor's internal architecture.
+* The final sum of numbers from 1 to 9 is **45**, observed in the 10th register (x10) at approximately cycle 38 in our simulation.
 
 ---
 
 # 5. Learning Outcomes
 
-Through this week's RISC-V MYTH workshop, I gained practical understanding of the following concepts:
+Through this week's RISC-V MYTH workshop, I learned:
 
-1. Understood the fundamentals of pipelining and how multiple instructions execute concurrently.
-2. Learned the different stages of a pipelined RISC-V processor.
-3. Studied instruction dependencies and data hazards.
-4. Understood the importance of register-file bypassing and data forwarding.
-5. Explored instruction decoding using opcode, funct3 and funct7 fields.
-6. Studied different arithmetic, logical and comparison operations performed by the ALU.
-7. Understood how immediate and register operands are selected for ALU operations.
-8. Learned how load and store instructions interact with data memory.
-9. Explored pipeline timing, instruction validity and load redirection.
-10. Used Makerchip and TL-Verilog to implement and visualize processor functionality.
+1. Understood the waterfall logic and instruction flow in a pipelined RISC-V processor.
+2. Learned about Read After Write (RAW) hazards and control-flow hazards.
+3. Understood register file bypassing and how forwarding resolves data dependencies.
+4. Learned how valid signals and invalid cycles help manage pipeline execution.
+5. Explored branch and jump instructions and their role in PC redirection.
+6. Understood instruction decoding using opcode, funct3 and funct7 fields.
+7. Studied different arithmetic, logical, shift and comparison operations performed by the ALU.
+8. Learned how load instructions transfer data from memory to registers.
+9. Understood how store instructions write register data into memory.
+10. Gained practical experience implementing and visualizing a pipelined RISC-V processor using TL-Verilog and Makerchip.
 
 ## Conclusion
 
-This week helped me understand how a simple RISC-V processor evolves into a pipelined processor with additional functionality.
+This workshop helped me understand the internal working of a pipelined RISC-V processor and the challenges involved in executing multiple instructions simultaneously.
 
-By implementing register-file bypassing, ALU operations and load/store instructions, I gained practical knowledge of processor datapaths, instruction execution, data dependencies and memory interfacing.
+By studying pipeline hazards, register file bypassing, ALU operations and load/store instructions, I gained practical knowledge of processor datapaths, instruction execution, data dependencies and memory interfacing.
 
-The workshop provided valuable exposure to processor microarchitecture and the implementation of RISC-V functionality using TL-Verilog and Makerchip.
+It also strengthened my understanding of processor microarchitecture and hardware implementation using TL-Verilog and Makerchip.
